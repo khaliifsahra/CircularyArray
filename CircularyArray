@@ -1,0 +1,103 @@
+package CH5Queue;
+import java.util.NoSuchElementException;
+import java.util.Scanner;
+public class CircularyAssigm<T> {
+    private int front, rear, count;
+    private T[] queue;
+
+    // constructor
+    CircularyAssigm(int size) {
+        front = rear = count = 0;
+        queue = (T[]) new Object[size];
+    }
+    // size
+    int size() {
+        return count;
+    }
+    // is empty
+    boolean isEmpty() {
+        return count == 0;
+    }
+    // duplicate
+    boolean isDuplicate(T element) {
+        int index = front;
+        for (int i = 0; i < count; i++) {
+            if (queue[index] != null && queue[index].equals(element))
+                return true;
+            index = (index + 1) % queue.length;
+        }
+        return false;
+    }
+    // enqu
+    void enqueue(T element) {
+        if (count == queue.length) {
+            System.out.println("Queue is FULL");
+            return;
+        }
+
+        if (isDuplicate(element)) {
+            System.out.println("Duplicate NOT allowed");
+            return;
+        }
+        queue[rear] = element;
+        rear = (rear + 1) % queue.length;
+        count++;
+    }
+    // dequeue
+    T dequeu() {
+        if (isEmpty())
+            throw new NoSuchElementException("Queue is EMPTY");
+
+        T out = queue[front];
+        queue[front] = null; // optional: free space
+        front = (front + 1) % queue.length;
+        count--;
+        return out;
+    }
+    // display
+    void print() {
+        if (isEmpty()) {
+            System.out.println("Queue is EMPTY");
+            return;
+        }
+        int index = front;
+        System.out.print("Queue elements: ");
+        for (int i = 0; i < count; i++) {
+            System.out.print(queue[index] + " ");
+            index = (index + 1) % queue.length;
+        }
+        System.out.println();
+    }
+    // search
+    boolean search(T element) {
+        return isDuplicate(element);
+    }
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+        System.out.print(" Enter array size that you want: ");
+        int n = input.nextInt();
+        CircularyAssigm<Integer> queue = new CircularyAssigm<>(n);
+        System.out.println("Enter " + n + " numbers:");
+        for (int i = 0; i < n; i++) {
+            queue.enqueue(input.nextInt());
+        }
+        queue.print();
+
+        // Search
+        System.out.print("Enter number to search: ");
+        int s = input.nextInt();
+        if (queue.search(s))
+            System.out.println("Element FOUND");
+        else
+            System.out.println("Element NOT FOUND");
+
+        // remove
+        System.out.print("How many elements to remove: ");
+        int r = input.nextInt();
+
+        for (int i = 0; i < r; i++) {
+            System.out.println("Removed: " + queue.dequeu());
+        }
+        queue.print();
+    }
+}
